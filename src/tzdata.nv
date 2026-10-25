@@ -34,6 +34,7 @@ use std.list
 use tzerr
 use tzif
 use tzzone
+use tzpack
 
 // The tzdata release the bundled packs were compiled from.
 //
@@ -230,7 +231,7 @@ fn bundled(text: Str) -> TzDb
 //     println(tzdata.data_version(tzdata.data_full()))   // 2026c
 // ```
 pub fn data_full() -> TzDb []
-    bundled(full_pack_text())
+    bundled(tzpack.full_pack_text())
 
 // The database from 1970 to 2038: 127 057 bytes.  The one to use
 // unless timestamps from before 1970 are converted.
@@ -238,7 +239,7 @@ pub fn data_full() -> TzDb []
 // Each call decodes the pack, so a program calls it once and keeps the
 // answer.
 pub fn data_compact() -> TzDb []
-    bundled(compact_pack_text())
+    bundled(tzpack.compact_pack_text())
 
 // The database as a pack, which `data_from_pack` reads back.
 pub fn pack_bytes(db: TzDb) -> Bytes []

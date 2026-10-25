@@ -21,6 +21,7 @@ use std.list
 use tzdata
 use tzlocal
 use tzzone
+use tzerr
 
 // Zone, UTC second, offset east of UTC in seconds, abbreviation.
 fn utc_rows() -> Str

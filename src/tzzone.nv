@@ -322,13 +322,13 @@ fn add_distinct(var seen: [TzOffset], o: TzOffset)
 pub fn offsets_of(z: TzZone) -> [TzOffset] []
     var seen: [TzOffset] = [z.types[0]]
     for k in z.kinds
-        add_distinct(seen, z.types[k])
+        add_distinct(var seen, z.types[k])
     if let Some(r) = z.rule
-        add_distinct(seen, rule_offset(r, 0))
+        add_distinct(var seen, rule_offset(r, 0))
         if r.has_dst
             let change = tzposix.next_change_after(r, 0) ?? 0
-            add_distinct(seen, rule_offset(r, change))
-            add_distinct(seen, rule_offset(r, change - 1))
+            add_distinct(var seen, rule_offset(r, change))
+            add_distinct(var seen, rule_offset(r, change - 1))
     seen
 
 // A zone with one offset and no transitions.
