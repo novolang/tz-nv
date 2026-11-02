@@ -30,6 +30,11 @@ stability   = "experimental"
 # no filesystem runs.
 layer       = "core"
 
+# `tzrule` is the module the device build covers, as tests/embedded_probe.nv
+# says.  The other seven build lists, strings and `Result` payloads, or speak
+# calendar-nv's civil types, which the embedded runtime does not define.
+host_modules = ["tzdata", "tzerr", "tzif", "tzlocal", "tzpack", "tzposix", "tzzone"]
+
 category    = "time"
 
 tags        = ["timezone", "tzdata", "iana", "zoneinfo", "tzif", "dst", "chrono-tz", "posix-tz"]
@@ -52,4 +57,4 @@ novo        = ">= 0.14.0"
 # `CivilDateTime` that no calendar-nv function accepts, and
 # `tzlocal.resolve` would not compose with calendar-nv's `arith`.
 # calendar-nv is `core`, the same layer as this package.
-calendar-nv = "^0.2.0"
+calendar-nv = "^0.2.1"

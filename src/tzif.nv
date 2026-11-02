@@ -111,6 +111,8 @@ fn time_at(b: Bytes, i: Int, size: Int) -> Int
 
 // `TzifTruncated` unless `need` bytes remain at `at`.
 fn need(b: Bytes, at: Int, count: Int) -> Result<Unit, tzerr.TzError>
+    if at < 0
+        return Err(TzifTruncated(at, count, 0))
     let left = bytes.len(b) - at
     if left < count
         return Err(TzifTruncated(at, count, larger(left, 0)))

@@ -79,7 +79,14 @@ pub enum TzPick
 //     println("${tzlocal.civil_at(1784116800, 7200).time.hour}")   // 14
 // ```
 pub fn civil_at(utc_second: Int, offset_seconds: Int) -> civil.CivilDateTime []
-    let local = utc_second + offset_seconds
+    // An instant is held to plus or minus 2^60 seconds, about 3.6e10
+    // years, so the sum with an offset cannot leave the range of an Int.
+    var held = utc_second
+    if held > 1152921504606846976
+        held = 1152921504606846976
+    if held < 0 - 1152921504606846976
+        held = 0 - 1152921504606846976
+    let local = held + offset_seconds
     var days = local / 86400
     if local % 86400 < 0
         days = days - 1

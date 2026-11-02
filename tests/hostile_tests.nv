@@ -1,0 +1,72 @@
+// hostile_tests.nv — a header offset and instants as large as an Int
+// allows.
+
+use std.test
+use std.bytes
+use tzif
+use tzposix
+use tzzone
+use tzlocal
+
+@test
+fn test_a_header_at_a_negative_offset_is_refused() [io]
+    let file = bytes.zeros(64)
+    test.case("an offset of -2^63")
+    match tzif.read_header(file, 0 - 9223372036854775807 - 1)
+        Err(_) => test.assert(true)
+        Ok(_)  => test.assert(false)
+
+    test.case("an offset of -1")
+    match tzif.read_header(file, 0 - 1)
+        Err(_) => test.assert(true)
+        Ok(_)  => test.assert(false)
+
+    test.case("an offset of 2^63 - 1")
+    match tzif.read_header(file, 9223372036854775807)
+        Err(_) => test.assert(true)
+        Ok(_)  => test.assert(false)
+
+@test
+fn test_a_rule_asked_about_the_largest_instants_answers() [io]
+    match tzposix.parse("EST5EDT,M3.2.0,M11.1.0")
+        Err(_) => test.assert(false)
+        Ok(r)  =>
+            test.assert(tzposix.offset_seconds_at(r, 9223372036854775807) != 1)
+            test.assert(tzposix.offset_seconds_at(r, 0 - 9223372036854775807 - 1) != 1)
+
+@test
+fn test_the_rule_changes_around_the_largest_instants_do_not_overflow() [io]
+    match tzposix.parse("EST5EDT,M3.2.0,M11.1.0")
+        Err(_) => test.assert(false)
+        Ok(r)  =>
+            let _ = tzposix.is_dst_at(r, 9223372036854775807)
+            let _ = tzposix.next_change_after(r, 9223372036854775807)
+            let _ = tzposix.last_change_before(r, 0 - 9223372036854775807 - 1)
+            test.assert(tzposix.abbrev_at(r, 9223372036854775807) != "")
+
+    test.case("an honest instant still answers")
+    match tzposix.parse("EST5EDT,M3.2.0,M11.1.0")
+        Err(_) => test.assert(false)
+        Ok(r)  => test.assert(tzposix.offset_seconds_at(r, 1784116800) == 0 - 14400)
+
+@test
+fn test_a_civil_time_at_the_ends_of_the_int_range_answers() [io]
+    let hi = tzlocal.civil_at(9223372036854775807, 3600)
+    let lo = tzlocal.civil_at(0 - 9223372036854775807 - 1, 0 - 3600)
+    test.assert(hi.date.year > 1000000)
+    test.assert(lo.date.year < 0 - 1000000)
+    test.case("an honest instant still converts")
+    test.assert(tzlocal.civil_at(1784116800, 7200).time.hour == 14)
+
+@test
+fn test_zones_asked_about_the_ends_of_the_int_range_answer() [io]
+    let z = tzzone.utc()
+    test.assert(tzlocal.to_local(z, 9223372036854775807).date.year > 1000000)
+    match tzposix.parse("CET-1CEST,M3.5.0,M10.5.0/3")
+        Err(_) => test.assert(false)
+        Ok(r)  =>
+            let w = tzzone.from_posix(r, "X")
+            test.assert(tzlocal.to_local(w, 9223372036854775807).date.year > 1000000)
+            test.assert(tzlocal.to_local(w, 0 - 9223372036854775807 - 1).date.year < 0 - 1000000)
+            let _ = tzzone.transition_after(w, 9223372036854775807)
+            let _ = tzzone.transition_before(w, 0 - 9223372036854775807 - 1)

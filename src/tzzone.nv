@@ -164,6 +164,13 @@ fn type_after(z: TzZone, i: Int) -> TzOffset
 pub fn zone_name(z: TzZone) -> Str []
     z.name
 
+// The offset after the last transition: the footer rule when the zone
+// has one, the last transition's own offset otherwise.
+fn after_last_transition(z: TzZone, utc_second: Int) -> TzOffset []
+    match z.rule
+        Some(r) => rule_offset(r, utc_second)
+        None    => type_after(z, list.len(z.times) - 1)
+
 // The offset in force at a UTC instant.
 //
 // Past the table's last transition the footer rule answers, and with no
@@ -180,11 +187,7 @@ pub fn zone_name(z: TzZone) -> Str []
 // ```
 pub fn offset_at(z: TzZone, utc_second: Int) -> TzOffset []
     if utc_second > last_time(z)
-        match z.rule
-            Some(r) =>
-                return rule_offset(r, utc_second)
-            None    =>
-                return type_after(z, list.len(z.times) - 1)
+        return after_last_transition(z, utc_second)
     type_after(z, index_at(z, utc_second))
 
 // The offset in seconds east of UTC at a UTC instant.
@@ -322,13 +325,13 @@ fn add_distinct(var seen: [TzOffset], o: TzOffset)
 pub fn offsets_of(z: TzZone) -> [TzOffset] []
     var seen: [TzOffset] = [z.types[0]]
     for k in z.kinds
-        add_distinct(seen, z.types[k])
+        add_distinct(var seen, z.types[k])
     if let Some(r) = z.rule
-        add_distinct(seen, rule_offset(r, 0))
+        add_distinct(var seen, rule_offset(r, 0))
         if r.has_dst
             let change = tzposix.next_change_after(r, 0) ?? 0
-            add_distinct(seen, rule_offset(r, change))
-            add_distinct(seen, rule_offset(r, change - 1))
+            add_distinct(var seen, rule_offset(r, change))
+            add_distinct(var seen, rule_offset(r, change - 1))
     seen
 
 // A zone with one offset and no transitions.

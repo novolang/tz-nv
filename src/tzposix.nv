@@ -335,9 +335,20 @@ pub fn is_fixed(r: TzPosixRule) -> Bool []
 fn date_second(d: TzPosixDate, y: Int) -> Int
     tzrule.rule_second_of_year(d.form, d.month, d.week, d.day, d.time_seconds, y)
 
+// An instant held to plus or minus 2^60 seconds, about 3.6e10 years, so
+// that adding an offset and a year's start to it cannot leave the range
+// of an Int.
+fn bounded(utc_second: Int) -> Int
+    if utc_second > 1152921504606846976
+        return 1152921504606846976
+    if utc_second < 0 - 1152921504606846976
+        return 0 - 1152921504606846976
+    utc_second
+
 // Whether daylight saving is in force at a UTC second under a rule
 // with daylight saving.
-fn dst_in_force(r: TzPosixRule, utc_second: Int) -> Bool
+fn dst_in_force(r: TzPosixRule, instant: Int) -> Bool
+    let utc_second = bounded(instant)
     let std = r.std_offset_seconds
     let y = tzrule.local_year(utc_second, std)
     let a = date_second(r.start, y)
@@ -374,7 +385,8 @@ pub fn abbrev_at(r: TzPosixRule, utc_second: Int) -> Str []
 // A rule that keeps daylight time all year, such as `EST5EDT,0/0,J365/25`,
 // names a change at every new year that changes nothing, and it is
 // dropped here.
-fn changes_near(r: TzPosixRule, utc_second: Int) -> [Int]
+fn changes_near(r: TzPosixRule, instant: Int) -> [Int]
+    let utc_second = bounded(instant)
     let std = r.std_offset_seconds
     let dst = r.dst_offset_seconds
     let y = tzrule.local_year(utc_second, std)

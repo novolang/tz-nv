@@ -5,6 +5,12 @@ All notable changes to tz-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## Unreleased
+
+### Fixed
+
+- `tzif.read_header` refuses a negative offset, and `tzposix` rules and `tzlocal.civil_at` answer for instants at either end of the Int range.
+
 ## 0.1.0 — 2026-09-28
 
 The IANA database as data, the two conversions between an instant and
