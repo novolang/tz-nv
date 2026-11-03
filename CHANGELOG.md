@@ -5,11 +5,17 @@ All notable changes to tz-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
-## Unreleased
+## 0.1.2 — 2026-11-03
 
 ### Fixed
 
 - `tzif.read_header` refuses a negative offset, and `tzposix` rules and `tzlocal.civil_at` answer for instants at either end of the Int range.
+
+This release requires novo 0.23.0 or later.
+
+## 0.1.1 — 2026-10-25
+
+A call that passes a variable to a `var` parameter now writes the `var` marker, which the 0.21.1 compiler asks for (E2050).  The package needs Novo 0.21.1 or later.  A call to a function of a used module now names the module, `m.f()` (E2051).  A file that names a sibling module's type, function or constant now has the `use` line for that module (E2033, E2003).  No signature and no behaviour changed.
 
 ## 0.1.0 — 2026-09-28
 
