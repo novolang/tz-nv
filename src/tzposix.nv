@@ -74,26 +74,18 @@ pub struct TzPosixRule
 fn at(s: Str, i: Int) -> Int
     str.byte_at_or(s, i, -1)
 
-// Whether a byte is an ASCII letter.
-fn is_alpha(b: Int) -> Bool
-    b >= 'a' and b <= 'z' or b >= 'A' and b <= 'Z'
-
-// Whether a byte is an ASCII digit.
-fn is_digit(b: Int) -> Bool
-    b >= '0' and b <= '9'
-
 // An abbreviation at `i`, unquoted or in angle brackets, with the
 // offset past it.
 fn read_name(s: Str, i: Int) -> Result<(Str, Int), tzerr.TzError>
     if at(s, i) == '<'
         var j = i + 1
-        while is_alpha(at(s, j)) or is_digit(at(s, j)) or at(s, j) == '+' or at(s, j) == '-'
+        while ascii.is_alpha(at(s, j)) or ascii.is_digit(at(s, j)) or at(s, j) == '+' or at(s, j) == '-'
             j = j + 1
         if at(s, j) != '>' or j - i - 1 < 3
             return Err(TzPosixMalformed(j))
         return Ok((str.slice(s, i + 1, j), j + 1))
     var j = i
-    while is_alpha(at(s, j))
+    while ascii.is_alpha(at(s, j))
         j = j + 1
     if j - i < 3
         return Err(TzPosixMalformed(j))
@@ -103,7 +95,7 @@ fn read_name(s: Str, i: Int) -> Result<(Str, Int), tzerr.TzError>
 fn read_number(s: Str, i: Int, width: Int) -> Result<(Int, Int), tzerr.TzError>
     var n = 0
     var j = i
-    while j - i < width and is_digit(at(s, j))
+    while j - i < width and ascii.is_digit(at(s, j))
         n = n * 10 + at(s, j) - '0'
         j = j + 1
     if j == i
@@ -241,7 +233,7 @@ pub fn parse(s: Str) -> Result<TzPosixRule, tzerr.TzError> []
 fn name_text(name: Str) -> Str
     var letters = str.len(name) >= 3
     for k in 0..str.len(name)
-        if not is_alpha(at(name, k))
+        if not ascii.is_alpha(at(name, k))
             letters = false
     if letters
         name
@@ -339,11 +331,7 @@ fn date_second(d: TzPosixDate, y: Int) -> Int
 // that adding an offset and a year's start to it cannot leave the range
 // of an Int.
 fn bounded(utc_second: Int) -> Int
-    if utc_second > 1152921504606846976
-        return 1152921504606846976
-    if utc_second < 0 - 1152921504606846976
-        return 0 - 1152921504606846976
-    utc_second
+    int.clamp(utc_second, 0 - 1152921504606846976, 1152921504606846976)
 
 // Whether daylight saving is in force at a UTC second under a rule
 // with daylight saving.

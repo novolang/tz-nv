@@ -115,15 +115,8 @@ fn need(b: Bytes, at: Int, count: Int) -> Result<Unit, tzerr.TzError>
         return Err(TzifTruncated(at, count, 0))
     let left = bytes.len(b) - at
     if left < count
-        return Err(TzifTruncated(at, count, larger(left, 0)))
+        return Err(TzifTruncated(at, count, math.max(left, 0)))
     Ok(())
-
-// The larger of two integers.
-fn larger(a: Int, b: Int) -> Int
-    if a > b
-        a
-    else
-        b
 
 // Whether the bytes begin with a TZif magic.
 //
@@ -206,17 +199,10 @@ pub fn data_block_offset(b: Bytes) -> Result<Int, tzerr.TzError> []
 // `[from, to)`.
 fn abbrev_at(b: Bytes, from: Int, to: Int, at: Int) -> Str
     let start = from + at
-    let end = smaller(bytes.find_byte(b, 0, start) ?? to, to)
+    let end = math.min(bytes.find_byte(b, 0, start) ?? to, to)
     if end <= start
         return ""
     bytes.to_str(bytes.slice(b, start, end))
-
-// The smaller of two integers.
-fn smaller(a: Int, b: Int) -> Int
-    if a < b
-        a
-    else
-        b
 
 // The raw content of one block: the transitions, the type each starts,
 // each type's offset, flag and abbreviation, the leap records and the

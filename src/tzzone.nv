@@ -249,7 +249,7 @@ pub fn transitions_between(z: TzZone, from_second: Int, to_second: Int) -> [TzTr
             break
         list.push(out, table_transition(z, k))
     if let Some(r) = z.rule
-        var cursor = larger(from_second - 1, last_time(z))
+        var cursor = math.max(from_second - 1, last_time(z))
         var more = true
         while more
             let c = tzposix.next_change_after(r, cursor) ?? to_second
@@ -258,13 +258,6 @@ pub fn transitions_between(z: TzZone, from_second: Int, to_second: Int) -> [TzTr
                 list.push(out, rule_transition(r, c))
                 cursor = c
     out
-
-// The larger of two integers.
-fn larger(a: Int, b: Int) -> Int
-    if a > b
-        a
-    else
-        b
 
 // The `i`th transition in the zone's own table, counting from zero, or
 // `None` where `i` is out of range.
