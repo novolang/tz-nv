@@ -40,15 +40,6 @@ pub enum TzPosixForm
     // leap year.
     TzPosixJulianLeap
 
-// `a / b` rounded toward negative infinity, for a positive `b`.
-@tier(embedded)
-fn floor_div(a: Int, b: Int) -> Int []
-    let q = a / b
-    if a % b < 0
-        q - 1
-    else
-        q
-
 // The days from 1970-01-01 to year `y`, month `m`, day `d`: Howard
 // Hinnant's `days_from_civil`.
 @tier(embedded)
@@ -57,7 +48,7 @@ fn days_from_civil(y: Int, m: Int, d: Int) -> Int []
         y - 1
     else
         y
-    let era = floor_div(yy, 400)
+    let era = int.floor_div(yy, 400)
     let yoe = yy - era * 400
     let mp = if m > 2
         m - 3
@@ -72,7 +63,7 @@ fn days_from_civil(y: Int, m: Int, d: Int) -> Int []
 @tier(embedded)
 fn year_of_day(z: Int) -> Int []
     let zz = z + 719468
-    let era = floor_div(zz, 146097)
+    let era = int.floor_div(zz, 146097)
     let doe = zz - era * 146097
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
     let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
@@ -221,4 +212,4 @@ fn local_second_of_year(utc_second: Int, offset_seconds: Int, year: Int) -> Int 
 // ```
 pub @tier(embedded)
 fn local_year(utc_second: Int, offset_seconds: Int) -> Int []
-    year_of_day(floor_div(utc_second + offset_seconds, 86400))
+    year_of_day(int.floor_div(utc_second + offset_seconds, 86400))

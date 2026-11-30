@@ -5,6 +5,12 @@ All notable changes to tz-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.4 — 2026-11-30
+
+### Changed
+
+- `tzrule` calls `int.floor_div` in place of its private `floor_div`, 9 lines. No signature or answer changes. The `novo` floor is `>= 0.26.7`, whose `int.floor_div` links the same bytes into a device image as the private function.
+
 ## 0.1.3 — 2026-11-29
 
 ### Changed
