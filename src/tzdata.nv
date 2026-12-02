@@ -267,17 +267,7 @@ pub fn link_names(db: TzDb) -> [Str] []
 // The index of `name` in the sorted list `names`, or -1.  A binary
 // search.
 fn find(names: [Str], name: Str) -> Int
-    var lo = 0
-    var hi = list.len(names)
-    while lo != hi
-        let mid = (lo + hi) / 2
-        if names[mid] == name
-            return mid
-        if names[mid] < name
-            lo = mid + 1
-        else
-            hi = mid
-    -1
+    list.binary_search_by(names, n => (if n < name then -1 else (if n > name then 1 else 0))) ?? -1
 
 // The index of the zone `name` names, canonical or link, or -1.
 fn zone_index(db: TzDb, name: Str) -> Int

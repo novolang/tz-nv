@@ -5,6 +5,12 @@ All notable changes to tz-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.5 — 2026-12-02
+
+### Changed
+
+- `tzdata.find` and `tzzone.index_at` search their sorted lists with `list.binary_search_by` and `list.lower_bound_by`. The answers are the same for every list and every key, the last transition at or before an instant included. Over 3,000 transitions the search takes 14 ms for 900,000 calls with the loop and with the call, and 600 names take 18 ms for 180,000 calls against 23 ms. Both modules are `host_modules`, so the embedded probe is unchanged. This release requires novo 0.26.10 or later.
+
 ## 0.1.4 — 2026-11-30
 
 ### Changed

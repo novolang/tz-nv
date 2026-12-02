@@ -134,15 +134,7 @@ fn rule_offset(r: tzposix.TzPosixRule, utc_second: Int) -> TzOffset
 // The index of the last transition at or before `utc_second`, or -1
 // when the instant precedes them all.  A binary search.
 fn index_at(z: TzZone, utc_second: Int) -> Int
-    var lo = 0
-    var hi = list.len(z.times)
-    while lo != hi
-        let mid = (lo + hi) / 2
-        if z.times[mid] <= utc_second
-            lo = mid + 1
-        else
-            hi = mid
-    lo - 1
+    list.lower_bound_by(z.times, t => (if t <= utc_second then -1 else 1)) - 1
 
 // The instant of the table's last transition, or the smallest `Int`
 // for an empty table.
